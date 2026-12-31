@@ -16,7 +16,7 @@
   * { box-sizing:border-box; margin:0; padding:0; }
   html { scroll-behavior:smooth; scroll-padding-top:96px; }
   body { background:var(--bg); color:var(--ink); font:400 18px/1.6 'Outfit',system-ui,sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:background .5s, color .5s; }
-  html.tt *, html.tt *::before, html.tt *::after { transition:background-color .5s, color .5s, border-color .5s, fill .5s !important; }
+  html.theming *, html.theming *::before, html.theming *:not(.tgl)::after { transition:background-color .5s, color .5s, border-color .5s, fill .5s !important; }
   a { color:inherit; text-decoration:none; }
   button { font:inherit; color:inherit; }
   :focus-visible { outline:2px solid var(--green); outline-offset:3px; border-radius:8px; }
@@ -37,8 +37,10 @@
   .where { color:var(--muted); font-size:16px; white-space:nowrap; }
   .where b { color:var(--ink); font-weight:500; }
   .tgl { position:relative; width:76px; height:38px; border-radius:99px; border:1.5px solid var(--ink); background:transparent; cursor:pointer; }
-  .tgl::after { content:''; position:absolute; top:4px; left:4px; width:27px; height:27px; border-radius:50%; background:var(--ink); transition:transform .45s cubic-bezier(.5,1.6,.4,1); }
-  html[data-theme=dark] .tgl::after { transform:translateX(38px); }
+  .tgl::after { content:''; position:absolute; top:4px; left:4px; right:calc(100% - var(--k, 27px) - 4px); height:var(--k, 27px); border-radius:99px; background:var(--ink); transition:left .3s cubic-bezier(.4,0,.2,1), right .45s cubic-bezier(.5,1.7,.4,1) .12s; }
+  html[data-theme=dark] .tgl::after { left:calc(100% - var(--k, 27px) - 4px); right:4px; transition:right .3s cubic-bezier(.4,0,.2,1), left .45s cubic-bezier(.5,1.7,.4,1) .12s; }
+  html.theming .tgl::after { animation:squash .6s ease-in-out; }
+  @keyframes squash { 35% { transform:scaleY(.72); } 70% { transform:scaleY(1.12); } }
   .tgl svg { position:absolute; top:9px; width:17px; height:17px; z-index:1; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; transition:color .3s; }
   .tgl .sun { left:9px; } .tgl .moon { right:9px; }
   html[data-theme=light] .tgl .sun, html[data-theme=dark] .tgl .moon { color:var(--bg); }
@@ -187,9 +189,9 @@
     .bento { grid-template-columns:repeat(2,1fr); } .tile, .tile.w { grid-column:span 1; } .tile:last-child { grid-column:span 2; }
   }
   @media (max-width:620px) { .bento { grid-template-columns:1fr; } .tile:last-child { grid-column:auto; } .tile { min-height:270px; } .meta { padding-right:80px; } }
-  @media (max-width:560px) { .logo span { display:none; } .right { gap:10px; } .hero { padding-top:130px; } .cta { font-size:16px; padding-left:18px; } .cta i { width:38px; height:38px; } .cert { grid-template-columns:1fr auto; } .cert .num { display:none; } .tgl { width:70px; } html[data-theme=dark] .tgl::after { transform:translateX(32px); } }
-  @media (max-width:360px) { .nav { padding-left:12px; padding-right:12px; gap:8px; } .right { gap:8px; } .cta { gap:8px; padding-left:14px; font-size:15px; } .cta i { width:32px; height:32px; } .tgl { width:64px; } html[data-theme=dark] .tgl::after { transform:translateX(26px); } }
-  @media (max-height:500px) { .nav { padding-top:6px; padding-bottom:6px; row-gap:2px; } .logo i, .cta i { width:30px; height:30px; } .tgl { height:32px; } .tgl::after { width:21px; height:21px; } .tgl svg { top:6px; } .hero { padding-top:110px; padding-bottom:40px; } }
+  @media (max-width:560px) { .logo span { display:none; } .right { gap:10px; } .hero { padding-top:130px; } .cta { font-size:16px; padding-left:18px; } .cta i { width:38px; height:38px; } .cert { grid-template-columns:1fr auto; } .cert .num { display:none; } .tgl { width:70px; } }
+  @media (max-width:360px) { .nav { padding-left:12px; padding-right:12px; gap:8px; } .right { gap:8px; } .cta { gap:8px; padding-left:14px; font-size:15px; } .cta i { width:32px; height:32px; } .tgl { width:64px; } }
+  @media (max-height:500px) { .nav { padding-top:6px; padding-bottom:6px; row-gap:2px; } .logo i, .cta i { width:30px; height:30px; } .tgl { height:32px; } .tgl { --k:21px; } .tgl svg { top:6px; } .hero { padding-top:110px; padding-bottom:40px; } }
   @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } html.js .ln > span { animation:none; transform:none; } html.js .rv { opacity:1; transform:none; transition:none; } html.js .pop.in { animation:none; } dialog[open], dialog[open]::backdrop { animation:none; } .mist { animation:none; } }
   [hidden] { display:none !important; }
   @media (min-width:901px) { .tile .tt b { padding-right:72px; } }
@@ -198,6 +200,10 @@
   .links a::after { left:12px; right:12px; }
   .links a[aria-current] { background:var(--ink); color:var(--bg); }
   .links a[aria-current]::after { display:none; }
+  .links { position:relative; }
+  .links a { position:relative; z-index:1; }
+  .links a[aria-current] { background:transparent; color:var(--bg); transition:color .25s .15s; }
+  .jelly { position:absolute; left:0; top:0; width:0; border-radius:99px; background:var(--ink); pointer-events:none; }
 </style>
 </head>
 <body>
@@ -500,7 +506,7 @@ function say(text, ms = 2600) {
 /* ---------- theme, clock ---------- */
 $('#theme').addEventListener('click', () => {
   const d = document.documentElement, next = d.dataset.theme === 'dark' ? 'light' : 'dark';
-  d.classList.add('tt'); d.dataset.theme = next; applyAvatarTheme(); setTimeout(() => d.classList.remove('tt'), 700);
+  d.classList.add('theming'); d.dataset.theme = next; applyAvatarTheme(); setTimeout(() => d.classList.remove('theming'), 700);
   try { localStorage.setItem('theme', next); } catch (e) {}
   say(next === 'dark' ? 'Lights off. Forest mode.' : 'Lights on.');
 });
@@ -628,7 +634,8 @@ function loadThree() {
   if (navigator.connection && navigator.connection.saveData) { stage.style.display = 'none'; return; }
   const sc = document.createElement('script');
   sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; sc.async = true;
-  sc.onload = () => { initAvatar(); setTimeout(() => say('Hi, I’m your guide. Move your pointer around.', 3200), 700); };
+  sc.integrity = 'sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ=='; sc.crossOrigin = 'anonymous';
+  sc.onload = () => { initAvatar(); setTimeout(() => say('Hi! I’ll keep you company while you scroll.', 3200), 700); };
   sc.onerror = () => { stage.style.display = 'none'; };
   document.head.appendChild(sc);
 }
@@ -651,23 +658,56 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || a.classList.contains('skip')) return;
   e.preventDefault();
   const id = a.getAttribute('href').slice(1);
+  locked = true; hold(); mark(id);
   goTo(id); history.replaceState(null, '', '#' + id);
 });
-let current;
+const jelly = links.appendChild(Object.assign(document.createElement('span'), { className: 'jelly' }));
+jelly.setAttribute('aria-hidden', 'true');
+let current, at, locked, lockTimer;
+function moveJelly(a, animate) {
+  const to = { l: a.offsetLeft, r: a.offsetLeft + a.offsetWidth };
+  // start from where the pill is right now, even if it is still moving
+  const from = at ? { l: jelly.offsetLeft, r: jelly.offsetLeft + jelly.offsetWidth } : to;
+  jelly.getAnimations().forEach(x => x.cancel());
+  Object.assign(jelly.style, { left: to.l + 'px', width: to.r - to.l + 'px', top: a.offsetTop + 'px', height: a.offsetHeight + 'px' });
+  at = a;
+  if (!animate || reduce || from.l === to.l) return;
+  const right = to.l > from.l, f = (l, r, sy, offset) => ({ left: l + 'px', width: r - l + 'px', transform: `scaleY(${sy})`, offset });
+  const mix = (p, q, t) => p + (q - p) * t;
+  jelly.animate([
+    f(from.l, from.r, 1, 0),
+    // front edge arrives first while the back stays behind
+    right ? f(mix(from.l, to.l, .12), to.r, .78, .4) : f(to.l, mix(from.r, to.r, .12), .78, .4),
+    // back edge catches up, squashes a little past, then settles
+    right ? f(to.l + 9, to.r, 1.12, .72) : f(to.l, to.r - 9, 1.12, .72),
+    right ? f(to.l - 3, to.r, .96, .87) : f(to.l, to.r + 3, .96, .87),
+    f(to.l, to.r, 1, 1)
+  ], { duration: 650, easing: 'ease-in-out' });
+}
 function spy() {
+  if (locked) return hold();
   let id = 'top';
   ['work', 'about', 'skills', 'certificates', 'contact'].forEach(s => { if (document.getElementById(s).getBoundingClientRect().top < innerHeight * .45) id = s; });
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) id = 'contact';
+  mark(id);
+}
+function mark(id) {
   if (id === current) return;
   current = id;
   $$('a', links).forEach(a => {
     if (a.getAttribute('href') !== '#' + id) return a.removeAttribute('aria-current');
     a.setAttribute('aria-current', 'location');
-    links.scrollTo({ left: a.offsetLeft - links.offsetLeft - (links.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+    moveJelly(a, true);
+    links.scrollTo({ left: a.offsetLeft - (links.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
   });
 }
+// after a click, ignore the sections passed on the way, so the pill goes straight to the target
+function hold() { clearTimeout(lockTimer); lockTimer = setTimeout(() => { locked = false; spy(); }, 160); }
 addEventListener('scroll', spy, { passive: true });
-addEventListener('resize', spy);
+addEventListener('resize', () => { spy(); if (at) moveJelly(at); });
+document.fonts.ready.then(() => at && moveJelly(at));
+// a manual scroll takes control back at once
+['wheel', 'touchstart'].forEach(t => addEventListener(t, () => { locked = false; }, { passive: true }));
 spy();
 
 fetch('resume.pdf', { method: 'HEAD' }).then(r => { if (r.ok) $('#resume').hidden = false; }).catch(() => {});
